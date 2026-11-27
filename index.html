@@ -18,6 +18,7 @@ button{width:100%;padding:14px;margin:7px 0;border:none;border-radius:12px;font-
 video{width:100%;border-radius:12px;background:#000;margin-top:10px}
 #status{text-align:center;color:#00ff88;margin:10px;font-weight:bold}
 #convertedBox{display:none}
+#convertedText{background:#fff;color:#000;padding:12px;border-radius:10px;font-size:15px}
 </style>
 </head>
 <body>
@@ -34,27 +35,81 @@ video{width:100%;border-radius:12px;background:#000;margin-top:10px}
 
 <!-- 2. LANGUAGE SELECT -->
 <div class="box">
-<label>2️⃣ Language Select Karo:</label>
+<label>2️⃣ Language Select Karo - Kis Language Me Chahiye?</label>
 <select id="targetLang"></select>
-<button class="btn-convert" onclick="convertVideo()">🤖 CONVERT - Language Badlo</button>
+<button class="btn-convert" onclick="convertVideo()">🤖 CONVERT KARO</button>
 <p id="status">Pehle Video Upload Karo...</p>
 </div>
 
-<!-- 3. CONVERTED VIDEO NICHE AA JAYEGI -->
+<!-- 3. CONVERTED VIDEO -->
 <div class="box" id="convertedBox">
 <label>3️⃣ Converted Video - Ye Wali Download Hogi:</label>
 <video id="convertedVideo" controls playsinline></video>
-<p id="convertedText" style="background:#fff;color:#000;padding:10px;border-radius:10px;"></p>
+<p id="convertedText"></p>
 <button class="btn-download" onclick="downloadVideo()">⬇️ DOWNLOAD VIDEO</button>
 </div>
 
 <script>
 const LANGS=[
-["Hindi","hi-IN","hi"],["Punjabi","pa-IN","pa"],["Urdu","ur-PK","ur"],["English","en-US","en"],["Arabic","ar-SA","ar"],["Russian","ru-RU","ru"],["Bengali","bn-IN","bn"],["Tamil","ta-IN","ta"],["Telugu","te-IN","te"],["Marathi","mr-IN","mr"],["Gujarati","gu-IN","gu"],["Kannada","kn-IN","kn"],["Malayalam","ml-IN","ml"],["Odia","or-IN","or"],["Assamese","as-IN","as"],["Nepali","ne-NP","ne"],["Sinhala","si-LK","si"],["Pashto","ps-AF","ps"],["Persian","fa-IR","fa"],["Turkish","tr-TR","tr"],["French","fr-FR","fr"],["German","de-DE","de"],["Spanish","es-ES","es"],["Italian","it-IT","it"],["Portuguese","pt-BR","pt"],["Dutch","nl-NL","nl"],["Polish","pl-PL","pl"],["Ukrainian","uk-UA","uk"],["Romanian","ro-RO","ro"],["Greek","el-GR","el"],["Hebrew","he-IL","he"],["Thai","th-TH","th"],["Vietnamese","vi-VN","vi"],["Indonesian","id-ID","id"],["Malay","ms-MY","ms"],["Filipino","fil-PH","tl"],["Korean","ko-KR","ko"],["Japanese","ja-JP","ja"],["Chinese","zh-CN","zh"],["Cantonese","yue-Hant-HK","zh"],["Mongolian","mn-MN","mn"],["Swedish","sv-SE","sv"],["Norwegian","nb-NO","no"],["Danish","da-DK","da"],["Finnish","fi-FI","fi"],["Czech","cs-CZ","cs"],["Hungarian","hu-HU","hu"],["Bulgarian","bg-BG","bg"],["Croatian","hr-HR","hr"],["Serbian","sr-RS","sr"],["Slovak","sk-SK","sk"],["Slovenian","sl-SI","sl"],["Afrikaans","af-ZA","af"],["Hinglish","hi-IN","hi"]
+["Hindi","hi-IN","hi"],
+["Punjabi","pa-IN","pa"],
+["Urdu","ur-PK","ur"],
+["English","en-US","en"],
+["Arabic","ar-SA","ar"],
+["Russian","ru-RU","ru"],
+["Bengali","bn-IN","bn"],
+["Tamil","ta-IN","ta"],
+["Telugu","te-IN","te"],
+["Marathi","mr-IN","mr"],
+["Gujarati","gu-IN","gu"],
+["Kannada","kn-IN","kn"],
+["Malayalam","ml-IN","ml"],
+["Odia","or-IN","or"],
+["Assamese","as-IN","as"],
+["Nepali","ne-NP","ne"],
+["Sinhala","si-LK","si"],
+["Pashto","ps-AF","ps"],
+["Persian","fa-IR","fa"],
+["Turkish","tr-TR","tr"],
+["French","fr-FR","fr"],
+["German","de-DE","de"],
+["Spanish","es-ES","es"],
+["Italian","it-IT","it"],
+["Portuguese","pt-BR","pt"],
+["Dutch","nl-NL","nl"],
+["Polish","pl-PL","pl"],
+["Ukrainian","uk-UA","uk"],
+["Romanian","ro-RO","ro"],
+["Greek","el-GR","el"],
+["Hebrew","he-IL","he"],
+["Thai","th-TH","th"],
+["Vietnamese","vi-VN","vi"],
+["Indonesian","id-ID","id"],
+["Malay","ms-MY","ms"],
+["Filipino","fil-PH","tl"],
+["Korean","ko-KR","ko"],
+["Japanese","ja-JP","ja"],
+["Chinese","zh-CN","zh"],
+["Cantonese","yue-Hant-HK","zh"],
+["Mongolian","mn-MN","mn"],
+["Swedish","sv-SE","sv"],
+["Norwegian","nb-NO","no"],
+["Danish","da-DK","da"],
+["Finnish","fi-FI","fi"],
+["Czech","cs-CZ","cs"],
+["Hungarian","hu-HU","hu"],
+["Bulgarian","bg-BG","bg"],
+["Croatian","hr-HR","hr"],
+["Serbian","sr-RS","sr"],
+["Slovak","sk-SK","sk"],
+["Slovenian","sl-SI","sl"],
+["Afrikaans","af-ZA","af"],
+["Hinglish","hi-IN","hi"]
 ];
+
 const targetLang=document.getElementById('targetLang');
 LANGS.forEach((l,i)=>{ targetLang.innerHTML+=`<option value="${i}">${l[0]}</option>`; });
-targetLang.value=1; // Punjabi default
+targetLang.value=1;
 
 let videoURL=null;
 let dubbedText="";
@@ -65,71 +120,78 @@ function loadVideo(e){
   videoURL=URL.createObjectURL(file);
   let v=document.getElementById('videoPlayer');
   v.src=videoURL;
-  document.getElementById('status').innerText="Video lag gaya! Ab Language chuno aur CONVERT dabao";
+  document.getElementById('status').innerText="Video Lag Gaya! Ab Language Chuno Aur CONVERT Dabao";
 }
 
-// CONVERT - Video ki awaaz sunke convert karega
 function convertVideo(){
   let v=document.getElementById('videoPlayer');
   if(!v.src){alert("Pehle Video Upload Karo!");return;}
-  document.getElementById('status').innerText="🎤 AI Video ki awaaz sun raha hai... Video chalne do...";
+  document.getElementById('status').innerText="🎤 AI Video Ki Awaaz Sun Raha Hai... Video Chalne Do...";
   v.currentTime=0;
   v.muted=false;
   v.play();
 
-  // Video ki awaaz ko suno
   let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
   rec.lang="hi-IN";
   rec.continuous=false;
   rec.interimResults=false;
+
   rec.onresult=async (e)=>{
     originalText=e.results[0][0].transcript;
-    document.getElementById('status').innerText="Sun liya: "+originalText+" | Ab Translate ho raha hai...";
-    // Translate
-    let to=LANGS[targetLang.value][2];
-    try{
-      let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(originalText)}&langpair=auto|${to}`);
-      let data=await res.json();
-      dubbedText=data.responseData.translatedText;
-      showConverted();
-    }catch(err){
-      document.getElementById('status').innerText="Net slow hai, fir se CONVERT dabao";
-    }
+    document.getElementById('status').innerText="Sun Liya: "+originalText;
+    doTranslate(originalText);
   };
+
   rec.onerror=()=>{
-    // Agar awaaz na sunai de to user se pucho
-    let txt=prompt("Video me kya bola gaya? Likh de, AI convert kar dega:");
+    let txt=prompt("Video Me Kya Bola Gaya? Likh De, AI Convert Kar Dega:");
     if(!txt) return;
     originalText=txt;
-    translateManually(txt);
+    doTranslate(txt);
   };
+
   rec.start();
-  // 8 sec baad band
   setTimeout(()=>{ try{rec.stop();}catch(e){} },8000);
 }
 
-async function translateManually(txt){
-  let to=LANGS[targetLang.value][2];
-  let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=auto|${to}`);
-  let data=await res.json();
-  dubbedText=data.responseData.translatedText;
-  showConverted();
+async function doTranslate(txt){
+  let toCode=LANGS[targetLang.value][2];
+  let toName=LANGS[targetLang.value][0];
+  document.getElementById('status').innerText="Translate Ho Raha Hai "+toName+" Me... Ruk Ja...";
+
+  // Agar target Hindi hi hai to wahi text rakho
+  if(toCode==="hi"){
+    dubbedText=txt;
+    showConverted();
+    return;
+  }
+
+  try{
+    let url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=hi|${toCode}`;
+    let res=await fetch(url);
+    let data=await res.json();
+    dubbedText=data.responseData.translatedText;
+    if(!dubbedText || dubbedText.toLowerCase().includes("invalid")){
+      dubbedText=txt;
+    }
+    showConverted();
+  }catch(err){
+    document.getElementById('status').innerText="Net Slow Hai, Fir Se CONVERT Dabao";
+  }
 }
 
 function showConverted(){
   let v=document.getElementById('videoPlayer');
   v.pause();
   v.muted=true;
-  // Niche converted video dikhao - wahi video, nayi awaaz ke sath
   let cv=document.getElementById('convertedVideo');
   cv.src=videoURL;
   document.getElementById('convertedBox').style.display="block";
-  document.getElementById('convertedText').innerText="Original: "+originalText+" \nConverted ("+LANGS[targetLang.value][0]+"): "+dubbedText;
-  document.getElementById('status').innerText="Ho gaya! Niche wali Video dekh, fir DOWNLOAD dabao";
-  // Converted video chalao + nayi awaaz bajao
+  document.getElementById('convertedText').innerText="Original (Hindi): "+originalText+"\n\nConverted ("+LANGS[targetLang.value][0]+"): "+dubbedText;
+  document.getElementById('status').innerText="Ho Gaya! Niche Wali Video Dekh, Fir DOWNLOAD Dabao";
   cv.currentTime=0;
   cv.muted=true;
   cv.play();
+  speechSynthesis.cancel();
   let u=new SpeechSynthesisUtterance(dubbedText);
   u.lang=LANGS[targetLang.value][1];
   speechSynthesis.speak(u);
@@ -138,8 +200,8 @@ function showConverted(){
 
 function downloadVideo(){
   let cv=document.getElementById('convertedVideo');
-  if(!cv.src){alert("Pehle CONVERT karo!");return;}
-  document.getElementById('status').innerText="Download ho raha hai... Ruk ja...";
+  if(!cv.src){alert("Pehle CONVERT Karo!");return;}
+  document.getElementById('status').innerText="Download Ho Raha Hai... Ruk Ja...";
   cv.currentTime=0;
   cv.muted=true;
   cv.play();
@@ -153,9 +215,10 @@ function downloadVideo(){
     a.href=URL.createObjectURL(blob);
     a.download="Rajan-Dubbed-Video.webm";
     a.click();
-    document.getElementById('status').innerText="Download Ho Gaya! Gallery me check kar";
+    document.getElementById('status').innerText="Download Ho Gaya! Gallery Me Check Kar";
   };
   rec.start();
+  speechSynthesis.cancel();
   let u=new SpeechSynthesisUtterance(dubbedText);
   u.lang=LANGS[targetLang.value][1];
   speechSynthesis.speak(u);
