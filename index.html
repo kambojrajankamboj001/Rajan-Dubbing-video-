@@ -10,39 +10,42 @@ body{margin:0;background:#0f0f0f;color:#fff;padding:15px}
 h1{text-align:center;color:#ffcc00;font-size:22px}
 .box{background:#1c1c1c;padding:15px;border-radius:15px;margin-bottom:15px}
 label{font-weight:bold;color:#ffcc00}
-select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
+select{width:100%;padding:13px;margin:10px 0;border-radius:10px;border:none;font-size:16px}
 button{width:100%;padding:14px;margin:7px 0;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
 .btn-upload{background:#007aff;color:#fff}
 .btn-convert{background:#ffcc00;color:#000}
 .btn-download{background:#34c759;color:#fff}
-.btn-listen{background:#af52de;color:#fff}
 video{width:100%;border-radius:12px;background:#000;margin-top:10px}
 #status{text-align:center;color:#00ff88;margin:10px;font-weight:bold}
-#textBox{width:100%;padding:12px;border-radius:10px;border:none;margin-top:10px;min-height:60px}
+#convertedBox{display:none}
 </style>
 </head>
 <body>
 
 <h1>🎬 RAJAN DUBBING VIDEO</h1>
 
+<!-- 1. VIDEO UPLOAD -->
 <div class="box">
 <label>1️⃣ Video Upload Karo:</label>
-<button class="btn-upload" onclick="document.getElementById('fileInput').click()">📂 VIDEO UPLOAD - Gallery Se Chuno</button>
+<button class="btn-upload" onclick="document.getElementById('fileInput').click()">📂 VIDEO UPLOAD KARO</button>
 <input type="file" id="fileInput" accept="video/*" hidden onchange="loadVideo(event)">
 <video id="videoPlayer" controls playsinline></video>
 </div>
 
+<!-- 2. LANGUAGE SELECT -->
 <div class="box">
-<label>2️⃣ Language Select Karo - Kis Language Me Convert Karna Hai?</label>
+<label>2️⃣ Language Select Karo:</label>
 <select id="targetLang"></select>
-<textarea id="textBox" placeholder="Video ki awaaz yaha likhi aayegi... Ya tu khud likh de jo bolna hai..."></textarea>
+<button class="btn-convert" onclick="convertVideo()">🤖 CONVERT - Language Badlo</button>
+<p id="status">Pehle Video Upload Karo...</p>
 </div>
 
-<div class="box">
-<button class="btn-convert" onclick="convertVideo()">🤖 AI CONVERT - Dubbing Karo</button>
-<button class="btn-listen" onclick="listenDub()">🔊 LISTEN - Dubbing Suno</button>
-<button class="btn-download" onclick="downloadVideo()">⬇️ VIDEO DOWNLOAD - Dubbed Video Download Karo</button>
-<p id="status">Video upload kar bhai...</p>
+<!-- 3. CONVERTED VIDEO NICHE AA JAYEGI -->
+<div class="box" id="convertedBox">
+<label>3️⃣ Converted Video - Ye Wali Download Hogi:</label>
+<video id="convertedVideo" controls playsinline></video>
+<p id="convertedText" style="background:#fff;color:#000;padding:10px;border-radius:10px;"></p>
+<button class="btn-download" onclick="downloadVideo()">⬇️ DOWNLOAD VIDEO</button>
 </div>
 
 <script>
@@ -51,83 +54,113 @@ const LANGS=[
 ];
 const targetLang=document.getElementById('targetLang');
 LANGS.forEach((l,i)=>{ targetLang.innerHTML+=`<option value="${i}">${l[0]}</option>`; });
-targetLang.value=0;
+targetLang.value=1; // Punjabi default
 
-let videoFile=null;
+let videoURL=null;
 let dubbedText="";
-let recorder=null;
-let chunks=[];
+let originalText="";
 
 function loadVideo(e){
-  videoFile=e.target.files[0];
+  let file=e.target.files[0];
+  videoURL=URL.createObjectURL(file);
   let v=document.getElementById('videoPlayer');
-  v.src=URL.createObjectURL(videoFile);
-  v.style.display="block";
+  v.src=videoURL;
   document.getElementById('status').innerText="Video lag gaya! Ab Language chuno aur CONVERT dabao";
 }
 
-// AI CONVERT
-async function convertVideo(){
-  let txt=document.getElementById('textBox').value.trim();
-  // Agar text khali hai to video ki awaaz ko sunke samjho - user ko bolne do
-  if(!txt){
-    txt=prompt("Video me kya bola gaya hai? Yaha likh de, AI usko convert kar dega:");
-    if(!txt) return;
-    document.getElementById('textBox').value=txt;
-  }
-  let to=LANGS[targetLang.value][2];
-  document.getElementById('status').innerText="AI Convert kar raha hai... Ruk ja...";
-  try{
-    let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=auto|${to}`);
-    let data=await res.json();
-    dubbedText=data.responseData.translatedText;
-    document.getElementById('textBox').value=dubbedText;
-    document.getElementById('status').innerText="Ho gaya! Ab LISTEN dabake sun, fir DOWNLOAD dabao";
-    listenDub();
-  }catch(e){
-    document.getElementById('status').innerText="Net slow hai, fir se CONVERT dabao";
-  }
-}
-
-function listenDub(){
-  let txt=document.getElementById('textBox').value;
-  if(!txt){alert("Pehle CONVERT karo!");return;}
+// CONVERT - Video ki awaaz sunke convert karega
+function convertVideo(){
   let v=document.getElementById('videoPlayer');
-  if(v) v.muted=true; // original awaaz band
-  let u=new SpeechSynthesisUtterance(txt);
-  u.lang=LANGS[targetLang.value][1];
-  u.rate=1;
-  speechSynthesis.speak(u);
-}
-
-// VIDEO DOWNLOAD - Dubbed wali
-function downloadVideo(){
-  let v=document.getElementById('videoPlayer');
-  if(!v.src){alert("Pehle Video Upload kar!");return;}
-  if(!document.getElementById('textBox').value){alert("Pehle CONVERT karo!");return;}
-  document.getElementById('status').innerText="Recording ho rahi hai... Video pura chalne de...";
+  if(!v.src){alert("Pehle Video Upload Karo!");return;}
+  document.getElementById('status').innerText="🎤 AI Video ki awaaz sun raha hai... Video chalne do...";
   v.currentTime=0;
-  v.muted=true;
+  v.muted=false;
   v.play();
-  // Video + Nayi Awaaz ko ek sath record karo
-  let stream=v.captureStream ? v.captureStream() : v.mozCaptureStream();
-  // Audio ke liye - TTS ko record karne ke liye video ko dubara bajao
-  recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
-  chunks=[];
-  recorder.ondataavailable=e=>chunks.push(e.data);
-  recorder.onstop=()=>{
+
+  // Video ki awaaz ko suno
+  let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+  rec.lang="hi-IN";
+  rec.continuous=false;
+  rec.interimResults=false;
+  rec.onresult=async (e)=>{
+    originalText=e.results[0][0].transcript;
+    document.getElementById('status').innerText="Sun liya: "+originalText+" | Ab Translate ho raha hai...";
+    // Translate
+    let to=LANGS[targetLang.value][2];
+    try{
+      let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(originalText)}&langpair=auto|${to}`);
+      let data=await res.json();
+      dubbedText=data.responseData.translatedText;
+      showConverted();
+    }catch(err){
+      document.getElementById('status').innerText="Net slow hai, fir se CONVERT dabao";
+    }
+  };
+  rec.onerror=()=>{
+    // Agar awaaz na sunai de to user se pucho
+    let txt=prompt("Video me kya bola gaya? Likh de, AI convert kar dega:");
+    if(!txt) return;
+    originalText=txt;
+    translateManually(txt);
+  };
+  rec.start();
+  // 8 sec baad band
+  setTimeout(()=>{ try{rec.stop();}catch(e){} },8000);
+}
+
+async function translateManually(txt){
+  let to=LANGS[targetLang.value][2];
+  let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=auto|${to}`);
+  let data=await res.json();
+  dubbedText=data.responseData.translatedText;
+  showConverted();
+}
+
+function showConverted(){
+  let v=document.getElementById('videoPlayer');
+  v.pause();
+  v.muted=true;
+  // Niche converted video dikhao - wahi video, nayi awaaz ke sath
+  let cv=document.getElementById('convertedVideo');
+  cv.src=videoURL;
+  document.getElementById('convertedBox').style.display="block";
+  document.getElementById('convertedText').innerText="Original: "+originalText+" \nConverted ("+LANGS[targetLang.value][0]+"): "+dubbedText;
+  document.getElementById('status').innerText="Ho gaya! Niche wali Video dekh, fir DOWNLOAD dabao";
+  // Converted video chalao + nayi awaaz bajao
+  cv.currentTime=0;
+  cv.muted=true;
+  cv.play();
+  let u=new SpeechSynthesisUtterance(dubbedText);
+  u.lang=LANGS[targetLang.value][1];
+  speechSynthesis.speak(u);
+  document.getElementById('convertedBox').scrollIntoView({behavior:'smooth'});
+}
+
+function downloadVideo(){
+  let cv=document.getElementById('convertedVideo');
+  if(!cv.src){alert("Pehle CONVERT karo!");return;}
+  document.getElementById('status').innerText="Download ho raha hai... Ruk ja...";
+  cv.currentTime=0;
+  cv.muted=true;
+  cv.play();
+  let stream=cv.captureStream ? cv.captureStream() : cv.mozCaptureStream();
+  let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+  let chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{
     let blob=new Blob(chunks,{type:'video/webm'});
     let a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
     a.download="Rajan-Dubbed-Video.webm";
     a.click();
-    document.getElementById('status').innerText="Download ho gaya! Gallery me check kar";
+    document.getElementById('status').innerText="Download Ho Gaya! Gallery me check kar";
   };
-  recorder.start();
-  listenDub();
-  v.onended=()=>{ recorder.stop(); v.muted=false; };
-  // Agar video lambi hai to 60 sec me auto stop
-  setTimeout(()=>{ if(recorder.state=="recording") recorder.stop(); },60000);
+  rec.start();
+  let u=new SpeechSynthesisUtterance(dubbedText);
+  u.lang=LANGS[targetLang.value][1];
+  speechSynthesis.speak(u);
+  cv.onended=()=>{rec.stop();};
+  setTimeout(()=>{ if(rec.state=="recording") rec.stop(); },30000);
 }
 </script>
 </body>
