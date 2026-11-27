@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rajan Dubbing - Video Ko 50+ Language Me Dub Karo | Hindi Punjabi Arabic Russian</title>
+<meta name="description" content="Rajan Dubbing se kisi bhi video ya voice ko Hindi, Punjabi, Pakistani Punjabi, Urdu, Arabic, Russian aur 50+ language me dub karo. Free video dubbing.">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f0f1a;color:#fff;font-family:Arial,sans-serif;padding:12px;padding-bottom:40px}
+.top{background:linear-gradient(90deg,#FF0066,#FFD600);padding:18px;border-radius:16px;text-align:center;color:#000}
+.top h1{font-size:28px}.top p{font-size:12px;font-weight:700;margin-top:4px}
+.card{background:#1e1e35;padding:14px;border-radius:16px;margin-top:12px}
+.card h3{color:#FFD600;margin-bottom:8px}
+input,select,textarea{width:100%;padding:13px;border-radius:10px;border:none;font-size:15px;margin-top:6px;background:#fff;color:#000}
+textarea{min-height:80px;resize:vertical}
+video,audio{width:100%;border-radius:14px;background:#000;margin-top:10px;max-height:55vh}
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-weight:900;font-size:17px;margin-top:10px;cursor:pointer}
+.green{background:#00E676;color:#000}.blue{background:#2196F3;color:#fff}.yellow{background:#FFD600;color:#000}.red{background:#FF1744;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.chip{padding:11px;background:#2a2a4a;border-radius:10px;text-align:center;font-size:13px;cursor:pointer;border:2px solid transparent}
+.chip.active{background:#FFD600;color:#000;font-weight:900;border-color:#fff}
+#subBox{margin-top:10px;background:#000;padding:14px;border-radius:10px;min-height:60px;text-align:center;font-size:18px;line-height:1.5;border:1px solid #444}
+#status{text-align:center;font-weight:700;color:#00E676;margin-top:8px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+small{color:#aaa;line-height:1.5;display:block;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="top"><h1>🎙️ RAJAN DUBBING</h1><p>VIDEO / VOICE KO 55 LANGUAGE ME DUB KARO • 2 HOURS SUPPORT</p></div>
+
+<!-- 1. UPLOAD -->
+<div class="card">
+<h3>1. 📤 Upload Karo - Video ya Voice</h3>
+<input type="file" id="fileInput" accept="video/*,audio/*">
+<video id="video" controls playsinline style="display:none"></video>
+<audio id="audio" controls style="display:none"></audio>
+<div id="fileInfo" style="text-align:center;font-size:13px;margin-top:6px;color:#FFD600"></div>
+<div class="row">
+<button class="btn blue" onclick="document.getElementById('fileInput').click()">📁 GALLERY SE CHUNO</button>
+<button class="btn red" onclick="clearAll()">🗑️ CLEAR</button>
+</div>
+<small>Gallery se 2 Hours tak ki Video ya Voice chun sakte ho.</small>
+</div>
+
+<!-- 2. LANGUAGE -->
+<div class="card">
+<h3>2. 🌍 Language Chuno - 55 Language</h3>
+<input type="text" id="searchLang" placeholder="🔍 Language dhoondo... Hindi, Punjabi, Arabic..." oninput="renderLangs(this.value)">
+<div class="row"><select id="targetLang"></select><select id="voiceSpeed"><option value="1">Speed Normal</option><option value="0.8">Slow</option><option value="1.2">Fast</option></select></div>
+<div class="grid" id="langGrid"></div>
+</div>
+
+<!-- 3. TEXT / VOICE TO TEXT -->
+<div class="card">
+<h3>3. ✍️ Bolna Yaha Aayega - Ya Khud Likho</h3>
+<textarea id="inputText" placeholder="Yaha video ki awaz ka text aayega... Ya tum khud yaha likh bhi sakte ho, jaise - Hello dosto kaise ho..."></textarea>
+<button class="btn yellow" id="micBtn" onclick="startListenText()">🎤 MIC SE SUNO / VIDEO KI AWAZ SUNO</button>
+<button class="btn green" onclick="convertNow()">🔄 CONVERT KARO</button>
+<div id="status">Ready hai bhai...</div>
+<div id="subBox">Yaha Dubbed Text aayega...</div>
+</div>
+
+<!-- 4. LISTEN + DOWNLOAD + VIDEO PLAY -->
+<div class="card">
+<h3>4. 🔊 Suno + Video Dekho + Download Karo</h3>
+<button class="btn blue" onclick="listenDubbed()">🔊 LISTEN - Dubbed Awaz Suno</button>
+<button class="btn green" onclick="playVideoWithDub()">▶️ VIDEO CHALAO + DUBBED AWAZ KE SAATH</button>
+<button class="btn yellow" onclick="downloadDubbed()">⬇️ DOWNLOAD - Dubbed Subtitle + Text</button>
+<small>• <b>Listen:</b> Convert ke baad wali awaz sunega<br>• <b>Video Chalao:</b> Video chalegi + Dubbed awaz bhi bolegi<br>• <b>Download:</b> Dubbed .srt + .txt file download hogi</small>
+</div>
+
+<script>
+// 55 LANGUAGES - TERI WALI + MERI WALI
+const LANGS=[
+["Hindi","hi-IN","hi"],["Punjabi (India)","pa-IN","pa"],["Punjabi (Pakistan)","pa-PK","pa"],["Urdu","ur-PK","ur"],["Arabic","ar-SA","ar"],["Russian","ru-RU","ru"],["English","en-US","en"],["Hinglish","hi-IN","hi"],
+["Bengali","bn-IN","bn"],["Tamil","ta-IN","ta"],["Telugu","te-IN","te"],["Marathi","mr-IN","mr"],["Gujarati","gu-IN","gu"],["Kannada","kn-IN","kn"],["Malayalam","ml-IN","ml"],["Odia","or-IN","or"],["Assamese","as-IN","as"],["Nepali","ne-NP","ne"],["Sinhala","si-LK","si"],["Pashto","ps-AF","ps"],["Persian","fa-IR","fa"],["Turkish","tr-TR","tr"],["French","fr-FR","fr"],["German","de-DE","de"],["Spanish","es-ES","es"],["Italian","it-IT","it"],["Portuguese","pt-BR","pt"],["Dutch","nl-NL","nl"],["Polish","pl-PL","pl"],["Ukrainian","uk-UA","uk"],["Romanian","ro-RO","ro"],["Greek","el-GR","el"],["Hebrew","he-IL","he"],["Thai","th-TH","th"],["Vietnamese","vi-VN","vi"],["Indonesian","id-ID","id"],["Malay","ms-MY","ms"],["Filipino","fil-PH","tl"],["Korean","ko-KR","ko"],["Japanese","ja-JP","ja"],["Chinese","zh-CN","zh"],["Cantonese","yue-Hant-HK","zh"],["Mongolian","mn-MN","mn"],["Swedish","sv-SE","sv"],["Norwegian","nb-NO","no"],["Danish","da-DK","da"],["Finnish","fi-FI","fi"],["Czech","cs-CZ","cs"],["Hungarian","hu-HU","hu"],["Bulgarian","bg-BG","bg"],["Croatian","hr-HR","hr"],["Serbian","sr-RS","sr"],["Slovak","sk-SK","sk"],["Slovenian","sl-SI","sl"],["Afrikaans","af-ZA","af"]
+];
+let selectedLang='hi', dubbedText='', originalText='';
+const sel=document.getElementById('targetLang'), grid=document.getElementById('langGrid');
+function renderLangs(filter=''){
+  grid.innerHTML=''; sel.innerHTML='';
+  LANGS.forEach(l=>{
+    if(filter && !l[0].toLowerCase().includes(filter.toLowerCase())) return;
+    let o=document.createElement('option'); o.value=l[2]; o.textContent=l[0]; sel.appendChild(o);
+    let d=document.createElement('div'); d.className='chip'+(selectedLang===l[2]?' active':''); d.textContent=l[0];
+    d.onclick=()=>{selectedLang=l[2]; sel.value=l[2]; renderLangs(document.getElementById('searchLang').value);};
+    grid.appendChild(d);
+  });
+}
+renderLangs();
+sel.onchange=()=>{selectedLang=sel.value; renderLangs();};
+
+// UPLOAD - VIDEO YA VOICE
+let video=document.getElementById('video'), audio=document.getElementById('audio'), fileType='video';
+document.getElementById('fileInput').addEventListener('change',e=>{
+  let f=e.target.files[0]; if(!f) return;
+  let url=URL.createObjectURL(f);
+  if(f.type.startsWith('video')){ fileType='video'; video.src=url; video.style.display='block'; audio.style.display='none'; }
+  else { fileType='audio'; audio.src=url; audio.style.display='block'; video.style.display='none'; }
+  document.getElementById('fileInfo').textContent=`📹 ${f.name} | ${(f.size/1024/1024).toFixed(1)} MB`;
+  document.getElementById('status').textContent='File load ho gayi! Ab text likho ya MIC dabao';
+});
+function clearAll(){ document.getElementById('inputText').value=''; document.getElementById('subBox').textContent='Yaha Dubbed Text aayega...'; dubbedText=''; video.src=''; audio.src=''; video.style.display='none'; audio.style.display='none'; }
+
+// TRANSLATE FREE API
+async function translateText(text,to){
+  try{
+    let r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${to}`);
+    let j=await r.json(); return j.responseData.translatedText||text;
+  }catch(e){ return text; }
+}
+
+// MIC SE SUNO - VIDEO KI AWAZ / TERI AWAZ
+let rec=null;
+function startListenText(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ alert('Chrome me kholo bhai!'); return; }
+  rec=new SR(); rec.continuous=false; rec.interimResults=false; rec.lang='en-IN';
+  document.getElementById('status').textContent='🎤 Sun raha hoon... Bolo ya Video chalao!';
+  document.getElementById('micBtn').textContent='🎤 Sun raha hoon...';
+  rec.onresult=async(e=>{
+    let t=e.results[0][0].transcript;
+    document.getElementById('inputText').value=t;
+    document.getElementById('status').textContent='Sun liya: '+t;
+    document.getElementById('micBtn').textContent='🎤 MIC SE SUNO';
+    convertNow();
+  };
+  rec.onend=()=>{ document.getElementById('micBtn').textContent='🎤 MIC SE SUNO'; };
+  rec.start();
+}
+
+// CONVERT
+async function convertNow(){
+  originalText=document.getElementById('inputText').value.trim();
+  if(!originalText){ alert('Pehle text likho ya MIC dabake bolo bhai!'); return; }
+  document.getElementById('status').textContent='🔄 Convert ho raha hai... '+sel.options[sel.selectedIndex].text+' me...';
+  dubbedText=await translateText(originalText, selectedLang);
+  document.getElementById('subBox').textContent=dubbedText;
+  document.getElementById('status').textContent='✅ Ho gaya! Ab LISTEN dabao ya VIDEO CHALAO';
+}
+
+// LISTEN - DUBBED AWAZ
+function speak(text){
+  if(!text) return;
+  window.speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(text);
+  let langObj=LANGS.find(l=>l[2]===selectedLang);
+  u.lang=langObj?langObj[1]:'hi-IN';
+  u.rate=parseFloat(document.getElementById('voiceSpeed').value);
+  let voices=window.speechSynthesis.getVoices();
+  let v=voices.find(v=>v.lang===u.lang)||voices.find(v=>v.lang.startsWith(u.lang.split('-')[0]));
+  if(v) u.voice=v;
+  window.speechSynthesis.speak(u);
+}
+function listenDubbed(){
+  if(!dubbedText){ alert('Pehle CONVERT KARO dabao!'); return; }
+  speak(dubbedText);
+  document.getElementById('status').textContent='🔊 Dubbed awaz baj rahi hai...';
+}
+
+// VIDEO CHALAO + DUBBED AWAZ
+function playVideoWithDub(){
+  if(!dubbedText){ alert('Pehle CONVERT KARO!'); return; }
+  if(fileType==='video' && video.src){ video.volume=0; video.currentTime=0; video.play(); }
+  if(fileType==='audio' && audio.src){ audio.volume=0; audio.currentTime=0; audio.play(); }
+  speak(dubbedText);
+  document.getElementById('status').textContent='▶️ Video chal rahi hai + Dubbed awaz bol rahi hai!';
+}
+
+// DOWNLOAD - SRT + TXT
+function downloadDubbed(){
+  if(!dubbedText){ alert('Pehle CONVERT KARO!'); return; }
+  let langName=sel.options[sel.selectedIndex].text;
+  // SRT File
+  let srt=`1\n00:00:00,000 --> 00:02:00,000\n${dubbedText}\n`;
+  downloadFile(srt, `Rajan-Dubbing-${langName}.srt`, 'text/plain');
+  // TXT File
+  let txt=`RAJAN DUBBING\nLanguage: ${langName}\n\nOriginal:\n${originalText}\n\nDubbed:\n${dubbedText}`;
+  setTimeout(()=>downloadFile(txt, `Rajan-Dubbing-${langName}.txt`, 'text/plain'),500);
+  document.getElementById('status').textContent='⬇️ Download ho gaya! SRT + TXT';
+}
+function downloadFile(content, name, type){
+  let b=new Blob([content],{type:type});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click();
+}
+</script>
+</body>
+</html>
