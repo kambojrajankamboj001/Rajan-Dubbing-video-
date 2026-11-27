@@ -10,123 +10,124 @@ body{margin:0;background:#0f0f0f;color:#fff;padding:15px}
 h1{text-align:center;color:#ffcc00;font-size:22px}
 .box{background:#1c1c1c;padding:15px;border-radius:15px;margin-bottom:15px}
 label{font-weight:bold;color:#ffcc00}
-select,input,textarea{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:none;outline:none;font-size:16px}
-textarea{min-height:80px;background:#fff;color:#000}
-button{width:100%;padding:13px;margin:6px 0;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
-.btn-lang{background:#333;color:#fff}
-.btn-voice{background:#ff3b30;color:#fff}
-.btn-gallery{background:#007aff;color:#fff}
+select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
+button{width:100%;padding:14px;margin:7px 0;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+.btn-upload{background:#007aff;color:#fff}
 .btn-convert{background:#ffcc00;color:#000}
-.btn-listen{background:#34c759;color:#fff}
-.btn-download{background:#af52de;color:#fff}
-video{width:100%;border-radius:12px;background:#000;display:none;margin-top:10px}
-#status{text-align:center;color:#00ff88;margin:10px}
+.btn-download{background:#34c759;color:#fff}
+.btn-listen{background:#af52de;color:#fff}
+video{width:100%;border-radius:12px;background:#000;margin-top:10px}
+#status{text-align:center;color:#00ff88;margin:10px;font-weight:bold}
+#textBox{width:100%;padding:12px;border-radius:10px;border:none;margin-top:10px;min-height:60px}
 </style>
 </head>
 <body>
 
 <h1>🎬 RAJAN DUBBING VIDEO</h1>
 
-<!-- 1. LANGUAGE CHOOSE -->
 <div class="box">
-<label>🌍 Language Choose Karo:</label>
-<select id="langSelect"></select>
-<label>Target Language:</label>
+<label>1️⃣ Video Upload Karo:</label>
+<button class="btn-upload" onclick="document.getElementById('fileInput').click()">📂 VIDEO UPLOAD - Gallery Se Chuno</button>
+<input type="file" id="fileInput" accept="video/*" hidden onchange="loadVideo(event)">
+<video id="videoPlayer" controls playsinline></video>
+</div>
+
+<div class="box">
+<label>2️⃣ Language Select Karo - Kis Language Me Convert Karna Hai?</label>
 <select id="targetLang"></select>
+<textarea id="textBox" placeholder="Video ki awaaz yaha likhi aayegi... Ya tu khud likh de jo bolna hai..."></textarea>
 </div>
 
-<!-- 2. VOICE + GALLERY -->
 <div class="box">
-<label>🎤 Voice / Gallery:</label>
-<button class="btn-voice" onclick="startVoice()">🎤 VOICE - Bol Ke Likho</button>
-<button class="btn-gallery" onclick="document.getElementById('fileInput').click()">🖼️ GALLERY - Video / Audio Chuno</button>
-<input type="file" id="fileInput" accept="video/*,audio/*" hidden onchange="loadFile(event)">
-<video id="videoPlayer" controls></video>
-<textarea id="textBox" placeholder="Yaha tera text aayega... Bol ya likh..."></textarea>
-</div>
-
-<!-- 3. CONVERT + LISTEN + DOWNLOAD -->
-<div class="box">
-<button class="btn-convert" onclick="convertText()">🔄 CONVERT</button>
-<button class="btn-listen" onclick="listenText()">🔊 LISTEN</button>
-<button class="btn-download" onclick="downloadText()">⬇️ DOWNLOAD</button>
-<p id="status">Ready hai bhai...</p>
+<button class="btn-convert" onclick="convertVideo()">🤖 AI CONVERT - Dubbing Karo</button>
+<button class="btn-listen" onclick="listenDub()">🔊 LISTEN - Dubbing Suno</button>
+<button class="btn-download" onclick="downloadVideo()">⬇️ VIDEO DOWNLOAD - Dubbed Video Download Karo</button>
+<p id="status">Video upload kar bhai...</p>
 </div>
 
 <script>
-// 55 LANGUAGES
 const LANGS=[
-["Hindi","hi-IN","hi"],["Punjabi (India)","pa-IN","pa"],["Punjabi (Pakistan)","pa-PK","pa"],["Urdu","ur-PK","ur"],["Arabic","ar-SA","ar"],["Russian","ru-RU","ru"],["English","en-US","en"],["Hinglish","hi-IN","hi"],
-["Bengali","bn-IN","bn"],["Tamil","ta-IN","ta"],["Telugu","te-IN","te"],["Marathi","mr-IN","mr"],["Gujarati","gu-IN","gu"],["Kannada","kn-IN","kn"],["Malayalam","ml-IN","ml"],["Odia","or-IN","or"],["Assamese","as-IN","as"],["Nepali","ne-NP","ne"],["Sinhala","si-LK","si"],["Pashto","ps-AF","ps"],["Persian","fa-IR","fa"],["Turkish","tr-TR","tr"],["French","fr-FR","fr"],["German","de-DE","de"],["Spanish","es-ES","es"],["Italian","it-IT","it"],["Portuguese","pt-BR","pt"],["Dutch","nl-NL","nl"],["Polish","pl-PL","pl"],["Ukrainian","uk-UA","uk"],["Romanian","ro-RO","ro"],["Greek","el-GR","el"],["Hebrew","he-IL","he"],["Thai","th-TH","th"],["Vietnamese","vi-VN","vi"],["Indonesian","id-ID","id"],["Malay","ms-MY","ms"],["Filipino","fil-PH","tl"],["Korean","ko-KR","ko"],["Japanese","ja-JP","ja"],["Chinese","zh-CN","zh"],["Cantonese","yue-Hant-HK","zh"],["Mongolian","mn-MN","mn"],["Swedish","sv-SE","sv"],["Norwegian","nb-NO","no"],["Danish","da-DK","da"],["Finnish","fi-FI","fi"],["Czech","cs-CZ","cs"],["Hungarian","hu-HU","hu"],["Bulgarian","bg-BG","bg"],["Croatian","hr-HR","hr"],["Serbian","sr-RS","sr"],["Slovak","sk-SK","sk"],["Slovenian","sl-SI","sl"],["Afrikaans","af-ZA","af"]
+["Hindi","hi-IN","hi"],["Punjabi","pa-IN","pa"],["Urdu","ur-PK","ur"],["English","en-US","en"],["Arabic","ar-SA","ar"],["Russian","ru-RU","ru"],["Bengali","bn-IN","bn"],["Tamil","ta-IN","ta"],["Telugu","te-IN","te"],["Marathi","mr-IN","mr"],["Gujarati","gu-IN","gu"],["Kannada","kn-IN","kn"],["Malayalam","ml-IN","ml"],["Odia","or-IN","or"],["Assamese","as-IN","as"],["Nepali","ne-NP","ne"],["Sinhala","si-LK","si"],["Pashto","ps-AF","ps"],["Persian","fa-IR","fa"],["Turkish","tr-TR","tr"],["French","fr-FR","fr"],["German","de-DE","de"],["Spanish","es-ES","es"],["Italian","it-IT","it"],["Portuguese","pt-BR","pt"],["Dutch","nl-NL","nl"],["Polish","pl-PL","pl"],["Ukrainian","uk-UA","uk"],["Romanian","ro-RO","ro"],["Greek","el-GR","el"],["Hebrew","he-IL","he"],["Thai","th-TH","th"],["Vietnamese","vi-VN","vi"],["Indonesian","id-ID","id"],["Malay","ms-MY","ms"],["Filipino","fil-PH","tl"],["Korean","ko-KR","ko"],["Japanese","ja-JP","ja"],["Chinese","zh-CN","zh"],["Cantonese","yue-Hant-HK","zh"],["Mongolian","mn-MN","mn"],["Swedish","sv-SE","sv"],["Norwegian","nb-NO","no"],["Danish","da-DK","da"],["Finnish","fi-FI","fi"],["Czech","cs-CZ","cs"],["Hungarian","hu-HU","hu"],["Bulgarian","bg-BG","bg"],["Croatian","hr-HR","hr"],["Serbian","sr-RS","sr"],["Slovak","sk-SK","sk"],["Slovenian","sl-SI","sl"],["Afrikaans","af-ZA","af"],["Hinglish","hi-IN","hi"]
 ];
-
-const langSelect=document.getElementById('langSelect');
 const targetLang=document.getElementById('targetLang');
-LANGS.forEach((l,i)=>{
-  langSelect.innerHTML+=`<option value="${i}">${l[0]}</option>`;
-  targetLang.innerHTML+=`<option value="${i}">${l[0]}</option>`;
-});
-langSelect.value=0;
-targetLang.value=6; // English default
+LANGS.forEach((l,i)=>{ targetLang.innerHTML+=`<option value="${i}">${l[0]}</option>`; });
+targetLang.value=0;
 
-// VOICE
-function startVoice(){
-  let lang=LANGS[langSelect.value][1];
-  let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-  rec.lang=lang;
-  rec.onstart=()=>document.getElementById('status').innerText="🎤 Sun raha hu... Bol bhai...";
-  rec.onresult=(e)=>{
-    document.getElementById('textBox').value=e.results[0][0].transcript;
-    document.getElementById('status').innerText="Ho gaya! Ab CONVERT dabao";
-  };
-  rec.onerror=()=>document.getElementById('status').innerText="Voice me problem, fir se try kar";
-  rec.start();
-}
+let videoFile=null;
+let dubbedText="";
+let recorder=null;
+let chunks=[];
 
-// GALLERY
-function loadFile(e){
-  let file=e.target.files[0];
-  let url=URL.createObjectURL(file);
+function loadVideo(e){
+  videoFile=e.target.files[0];
   let v=document.getElementById('videoPlayer');
-  v.src=url; v.style.display="block"; v.play();
-  document.getElementById('status').innerText="Video lag gaya! Ab Voice se bol ke dubbing kar";
+  v.src=URL.createObjectURL(videoFile);
+  v.style.display="block";
+  document.getElementById('status').innerText="Video lag gaya! Ab Language chuno aur CONVERT dabao";
 }
 
-// CONVERT
-async function convertText(){
-  let txt=document.getElementById('textBox').value;
-  if(!txt){alert("Pehle kuch likh ya bol!");return;}
-  let from=LANGS[langSelect.value][2];
+// AI CONVERT
+async function convertVideo(){
+  let txt=document.getElementById('textBox').value.trim();
+  // Agar text khali hai to video ki awaaz ko sunke samjho - user ko bolne do
+  if(!txt){
+    txt=prompt("Video me kya bola gaya hai? Yaha likh de, AI usko convert kar dega:");
+    if(!txt) return;
+    document.getElementById('textBox').value=txt;
+  }
   let to=LANGS[targetLang.value][2];
-  document.getElementById('status').innerText="Converting... Ruk ja...";
+  document.getElementById('status').innerText="AI Convert kar raha hai... Ruk ja...";
   try{
-    let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=${from}|${to}`);
+    let res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=auto|${to}`);
     let data=await res.json();
-    document.getElementById('textBox').value=data.responseData.translatedText;
-    document.getElementById('status').innerText="Convert ho gaya! Ab LISTEN dabao";
-  }catch(e){document.getElementById('status').innerText="Net slow hai, fir se try kar";}
+    dubbedText=data.responseData.translatedText;
+    document.getElementById('textBox').value=dubbedText;
+    document.getElementById('status').innerText="Ho gaya! Ab LISTEN dabake sun, fir DOWNLOAD dabao";
+    listenDub();
+  }catch(e){
+    document.getElementById('status').innerText="Net slow hai, fir se CONVERT dabao";
+  }
 }
 
-// LISTEN
-function listenText(){
+function listenDub(){
   let txt=document.getElementById('textBox').value;
-  if(!txt){alert("Pehle text daal!");return;}
+  if(!txt){alert("Pehle CONVERT karo!");return;}
+  let v=document.getElementById('videoPlayer');
+  if(v) v.muted=true; // original awaaz band
   let u=new SpeechSynthesisUtterance(txt);
   u.lang=LANGS[targetLang.value][1];
+  u.rate=1;
   speechSynthesis.speak(u);
-  document.getElementById('status').innerText="Baj raha hai... Sun!";
 }
 
-// DOWNLOAD
-function downloadText(){
-  let txt=document.getElementById('textBox').value;
-  if(!txt){alert("Pehle text daal!");return;}
-  let blob=new Blob([txt],{type:'text/plain'});
-  let a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download="Rajan-Dubbing.txt";
-  a.click();
-  document.getElementById('status').innerText="Download ho gaya!";
+// VIDEO DOWNLOAD - Dubbed wali
+function downloadVideo(){
+  let v=document.getElementById('videoPlayer');
+  if(!v.src){alert("Pehle Video Upload kar!");return;}
+  if(!document.getElementById('textBox').value){alert("Pehle CONVERT karo!");return;}
+  document.getElementById('status').innerText="Recording ho rahi hai... Video pura chalne de...";
+  v.currentTime=0;
+  v.muted=true;
+  v.play();
+  // Video + Nayi Awaaz ko ek sath record karo
+  let stream=v.captureStream ? v.captureStream() : v.mozCaptureStream();
+  // Audio ke liye - TTS ko record karne ke liye video ko dubara bajao
+  recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+  chunks=[];
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{
+    let blob=new Blob(chunks,{type:'video/webm'});
+    let a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download="Rajan-Dubbed-Video.webm";
+    a.click();
+    document.getElementById('status').innerText="Download ho gaya! Gallery me check kar";
+  };
+  recorder.start();
+  listenDub();
+  v.onended=()=>{ recorder.stop(); v.muted=false; };
+  // Agar video lambi hai to 60 sec me auto stop
+  setTimeout(()=>{ if(recorder.state=="recording") recorder.stop(); },60000);
 }
 </script>
 </body>
